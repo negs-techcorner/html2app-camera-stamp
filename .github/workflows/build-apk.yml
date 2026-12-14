@@ -37,6 +37,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx cap add android
+          python3 patch_android.py
 
       - name: Configure Android Manifest, Version & Adaptive Launcher Icons
         run: |
@@ -45,7 +46,7 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           BUILD_GRADLE="android/app/build.gradle"
           sed -i 's/versionCode 1/versionCode 1/g' "$BUILD_GRADLE"
-          sed -i 's/versionName "1.0"/versionName "1.0.0"/g' "$BUILD_GRADLE"
+          sed -i 's/versionName "1.0"/versionName "1.0.2"/g' "$BUILD_GRADLE"
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/g' "$MANIFEST"
           sed -i 's/android:theme="@style\/AppTheme.NoActionBarLaunch"/android:theme="@android:style\/Theme.NoTitleBar.Fullscreen"/g' "$MANIFEST"
           npx cap sync android
@@ -66,13 +67,13 @@ jobs:
           "$ZIPALIGN" -v -p 4 "$UNSIGNED_APK" "$GITHUB_WORKSPACE/aligned.apk"
           "$APKSIGNER" sign --ks "$KEYSTORE_PATH" --ks-key-alias html2appkey \
             --ks-pass pass:android123 --key-pass pass:android123 \
-            --out "$GITHUB_WORKSPACE/camera-stamp-v1.0.0.apk" "$GITHUB_WORKSPACE/aligned.apk"
+            --out "$GITHUB_WORKSPACE/camera-stamp-v1.0.2.apk" "$GITHUB_WORKSPACE/aligned.apk"
 
       - name: Publish Signed APK to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG_NAME="v1.0.0-${{ github.run_number }}"
-          gh release create "$TAG_NAME" "$GITHUB_WORKSPACE/camera-stamp-v1.0.0.apk" \
-            --title "Camera Stamp v1.0.0 (Build #${{ github.run_number }})" \
+          TAG_NAME="v1.0.2-${{ github.run_number }}"
+          gh release create "$TAG_NAME" "$GITHUB_WORKSPACE/camera-stamp-v1.0.2.apk" \
+            --title "Camera Stamp v1.0.2 (Build #${{ github.run_number }})" \
             --notes "Compiled automatically by HTML2App Studio."
