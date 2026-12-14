@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Build (pakai HTML versi terbaru)
+        run: |
+          F=$(ls Photo_Stamp_v_*.html | sort -V | tail -1)
+          V=$(echo "$F" | sed -E 's/Photo_Stamp_v_([0-9]+)_([0-9]+)\.html/\1.\2/')
+          mkdir -p app/src/main/assets
+          cp "$F" app/src/main/assets/index.html
+          gradle assembleDebug -PverName=$V -PverCode=${{ github.run_number }}
+          cp app/build/outputs/apk/debug/app-debug.apk Photo_Stamp_v_${V/./_}.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: PhotoStamp-APK, path: '*.apk' }
