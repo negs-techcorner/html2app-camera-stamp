@@ -1,0 +1,12 @@
+plugins { id "com.android.application" }
+android {
+    namespace "id.nega.photostamp"
+    compileSdk 34
+    defaultConfig {
+        applicationId "id.nega.photostamp"
+        minSdk 29
+        targetSdk 34
+        versionCode((findProperty("verCode") ?: "1") as int)
+        versionName(findProperty("verName") ?: "1.07")
+    }
+}
